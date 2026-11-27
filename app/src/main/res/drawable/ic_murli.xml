@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple lotus/light icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF8C00"
+        android:pathData="M12,2C10.5,5 10.5,8 12,11C13.5,8 13.5,5 12,2ZM6,6C6,9.5 8,12 11,13C10,10 8.5,7.5 6,6ZM18,6C15.5,7.5 14,10 13,13C16,12 18,9.5 18,6ZM3,11C4,14.5 7,16.5 12,16.5C17,16.5 20,14.5 21,11C18,13 15,14 12,14C9,14 6,13 3,11ZM5,19L19,19L19,21L5,21Z" />
+</vector>
