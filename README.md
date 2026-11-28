@@ -6,6 +6,8 @@ https://www.bkthai.org/murli/ in a hidden browser, taps **Hindi Murli**
 **reads it aloud in Hindi** using the phone's Text-to-Speech voice.
 
 ## Features
+- **Choose your own murli website** (or a direct MP3 link) on the main screen; default is bkthai.org Hindi
+- If the website has an audio murli it is played; otherwise the text is read aloud
 - Daily alarm at 4:00 AM (works in Doze / after reboot)
 - ▶ Play now / ■ Stop buttons, plus Stop in the notification
 - Adjustable start time and reading speed

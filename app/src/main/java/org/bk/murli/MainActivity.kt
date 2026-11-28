@@ -13,6 +13,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.Toast
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -97,10 +102,57 @@ class MainActivity : AppCompatActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             webViewClient = object : WebViewClient() {}
-            loadUrl(MurliService.MAIN_URL)
+            loadUrl(MurliService.murliUrl(this@MainActivity))
         }
 
-        listOf(enable, timeBtn, nextTv, rateLabel, rate, buttons, statusTv).forEach { root.addView(it) }
+        // --- Murli website chosen by the user ---
+        val urlLabel = TextView(this).apply {
+            text = "Murli website or audio (MP3) link – मुरली वेबसाइट:"
+            setPadding(0, pad / 2, 0, 0)
+        }
+        val urlBox = EditText(this).apply {
+            setSingleLine(true)
+            inputType = InputType.TYPE_TEXT_VARIATION_URI
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            setText(MurliService.murliUrl(this@MainActivity))
+        }
+        val urlButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val saveUrl = Button(this).apply {
+            text = "Save website"
+            setOnClickListener {
+                var u = urlBox.text.toString().trim()
+                if (u.isEmpty()) u = MurliService.MAIN_URL
+                if (!u.startsWith("http://") && !u.startsWith("https://")) u = "https://$u"
+                if (Uri.parse(u).host.isNullOrBlank()) {
+                    Toast.makeText(this@MainActivity, "Please enter a valid web address", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                AlarmScheduler.prefs(this@MainActivity).edit().putString("url", u).apply()
+                urlBox.setText(u)
+                web.loadUrl(u)
+                Toast.makeText(this@MainActivity, "Saved – murli will come from this website", Toast.LENGTH_SHORT).show()
+            }
+        }
+        val resetUrl = Button(this).apply {
+            text = "Use bkthai.org"
+            setOnClickListener {
+                AlarmScheduler.prefs(this@MainActivity).edit().putString("url", MurliService.MAIN_URL).apply()
+                urlBox.setText(MurliService.MAIN_URL)
+                web.loadUrl(MurliService.MAIN_URL)
+            }
+        }
+        urlButtons.addView(saveUrl, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        urlButtons.addView(resetUrl, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        val preferAudio = CheckBox(this).apply {
+            text = "If the website has audio, play the audio (else read text aloud)"
+            isChecked = MurliService.preferAudio(this@MainActivity)
+            setOnCheckedChangeListener { _, on ->
+                AlarmScheduler.prefs(this@MainActivity).edit().putBoolean("preferAudio", on).apply()
+            }
+        }
+
+        listOf(enable, timeBtn, nextTv, urlLabel, urlBox, urlButtons, preferAudio, rateLabel, rate, buttons, statusTv)
+            .forEach { root.addView(it) }
         root.addView(web, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         setContentView(root)
 
